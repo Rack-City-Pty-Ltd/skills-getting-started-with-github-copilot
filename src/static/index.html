@@ -3,46 +3,63 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mergington High School Activities</title>
+    <title>Rack City — Storage Racking Specialists</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header>
-      <h1>Mergington High School</h1>
-      <h2>Extracurricular Activities</h2>
+      <div class="header-inner">
+        <div class="brand">
+          <h1>🏗️ Rack City</h1>
+          <p class="tagline">Storage Racking Specialists</p>
+        </div>
+        <nav class="header-nav">
+          <div id="auth-section">
+            <div id="user-info" class="hidden">
+              <span id="user-name"></span>
+              <button id="logout-btn" class="btn btn-outline">Logout</button>
+            </div>
+            <div id="login-buttons">
+              <span class="login-label">Sign in:</span>
+              <a href="/auth/login/google" class="btn btn-oauth btn-google">Google</a>
+              <a href="/auth/login/microsoft" class="btn btn-oauth btn-microsoft">Microsoft</a>
+              <a href="/auth/login/apple" class="btn btn-oauth btn-apple">Apple</a>
+            </div>
+          </div>
+          <a href="/admin" class="btn btn-outline btn-admin">Admin Portal</a>
+        </nav>
+      </div>
     </header>
 
     <main>
-      <section id="activities-container">
-        <h3>Available Activities</h3>
-        <div id="activities-list">
-          <!-- Activities will be loaded here -->
-          <p>Loading activities...</p>
+      <section id="hero">
+        <h2>Industrial-Grade Storage Solutions</h2>
+        <p>From heavy-duty pallet racking to mobile shelving — we have the right solution for your warehouse or stockroom.</p>
+      </section>
+
+      <section id="filter-bar">
+        <label for="category-filter">Filter by category:</label>
+        <select id="category-filter">
+          <option value="">All Products</option>
+          <option value="Pallet Racking">Pallet Racking</option>
+          <option value="Shelving">Shelving</option>
+          <option value="Speciality Racking">Speciality Racking</option>
+          <option value="Mobile Storage">Mobile Storage</option>
+          <option value="Accessories">Accessories</option>
+        </select>
+      </section>
+
+      <section id="products-container">
+        <div id="products-list">
+          <p>Loading products…</p>
         </div>
       </section>
 
-      <section id="signup-container">
-        <h3>Sign Up for an Activity</h3>
-        <form id="signup-form">
-          <div class="form-group">
-            <label for="email">Student Email:</label>
-            <input type="email" id="email" required placeholder="your-email@mergington.edu" />
-          </div>
-          <div class="form-group">
-            <label for="activity">Select Activity:</label>
-            <select id="activity" required>
-              <option value="">-- Select an activity --</option>
-              <!-- Activity options will be loaded here -->
-            </select>
-          </div>
-          <button type="submit">Sign Up</button>
-        </form>
-        <div id="message" class="hidden"></div>
-      </section>
+      <div id="message" class="hidden"></div>
     </main>
 
     <footer>
-      <p>&copy; 2023 Mergington High School</p>
+      <p>&copy; 2024 Rack City Pty Ltd</p>
     </footer>
 
     <script src="app.js"></script>
