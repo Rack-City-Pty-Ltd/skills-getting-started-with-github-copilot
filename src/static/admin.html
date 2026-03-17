@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rack City — Admin Portal</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <h1>🏗️ Rack City</h1>
+          <p class="tagline">Admin Portal</p>
+        </div>
+        <nav class="header-nav">
+          <div id="admin-user-info" class="hidden">
+            <span id="admin-user-name"></span>
+            <span id="admin-role-badge" class="badge badge-admin"></span>
+            <button id="admin-logout-btn" class="btn btn-outline">Logout</button>
+          </div>
+          <a href="/" class="btn btn-outline">← Storefront</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Login screen (shown when not authenticated) -->
+    <div id="login-screen">
+      <div class="admin-card login-card">
+        <h2>Admin Portal</h2>
+        <p>Sign in with your Microsoft Entra ID account to manage the store.</p>
+        <a href="/admin/auth/login" class="btn btn-microsoft btn-oauth" style="font-size:1rem; padding: 12px 28px;">
+          Sign in with Microsoft Entra ID
+        </a>
+        <p style="margin-top: 20px; font-size: 0.85rem; color: #888;">
+          Provisioned users only — contact your administrator if you need access.
+        </p>
+      </div>
+    </div>
+
+    <!-- Admin dashboard (shown when authenticated) -->
+    <main id="admin-dashboard" class="hidden">
+      <div class="admin-layout">
+        <!-- Sidebar -->
+        <nav class="admin-sidebar">
+          <div class="admin-card" style="padding: 12px;">
+            <div class="nav-link active" data-section="inventory">📦 Inventory</div>
+            <div class="nav-link" data-section="users">👥 Users (SCIM)</div>
+          </div>
+        </nav>
+
+        <!-- Main content -->
+        <div class="admin-content">
+
+          <!-- Inventory section -->
+          <section id="section-inventory" class="admin-card">
+            <h3>Product Inventory</h3>
+
+            <!-- Add product form -->
+            <details style="margin-bottom: 20px;">
+              <summary style="cursor: pointer; color: #1a237e; font-weight: bold; padding: 8px 0;">
+                ＋ Add New Product
+              </summary>
+              <form id="add-product-form" style="margin-top: 14px;">
+                <div class="form-group">
+                  <label for="new-name">Product Name *</label>
+                  <input type="text" id="new-name" required placeholder="e.g. Heavy Duty Pallet Rack" />
+                </div>
+                <div class="form-group">
+                  <label for="new-description">Description</label>
+                  <textarea id="new-description" rows="2" placeholder="Product description…"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="new-price">Price (AUD) *</label>
+                  <input type="number" id="new-price" required min="0" step="0.01" placeholder="0.00" />
+                </div>
+                <div class="form-group">
+                  <label for="new-category">Category *</label>
+                  <select id="new-category" required>
+                    <option value="">— select —</option>
+                    <option>Pallet Racking</option>
+                    <option>Shelving</option>
+                    <option>Speciality Racking</option>
+                    <option>Mobile Storage</option>
+                    <option>Accessories</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="new-sku">SKU</label>
+                  <input type="text" id="new-sku" placeholder="e.g. PDR-HD-002" />
+                </div>
+                <div class="form-group">
+                  <label for="new-stock">Stock Qty *</label>
+                  <input type="number" id="new-stock" required min="0" placeholder="0" />
+                </div>
+                <button type="submit" class="btn btn-primary">Add Product</button>
+              </form>
+            </details>
+
+            <div id="inventory-message" class="hidden"></div>
+
+            <div id="products-table-wrapper">
+              <p>Loading products…</p>
+            </div>
+          </section>
+
+          <!-- SCIM Users section -->
+          <section id="section-users" class="admin-card hidden">
+            <h3>Provisioned Admin Users (SCIM)</h3>
+
+            <!-- Add user form -->
+            <details style="margin-bottom: 20px;">
+              <summary style="cursor: pointer; color: #1a237e; font-weight: bold; padding: 8px 0;">
+                ＋ Provision New User
+              </summary>
+              <form id="add-user-form" style="margin-top: 14px;">
+                <div class="form-group">
+                  <label for="new-username">Username (email) *</label>
+                  <input type="email" id="new-username" required placeholder="user@company.com" />
+                </div>
+                <div class="form-group">
+                  <label for="new-displayname">Display Name</label>
+                  <input type="text" id="new-displayname" placeholder="Jane Smith" />
+                </div>
+                <div class="form-group">
+                  <label for="new-role">Role *</label>
+                  <select id="new-role" required>
+                    <option value="standard">Standard</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Provision User</button>
+              </form>
+            </details>
+
+            <div id="users-message" class="hidden"></div>
+
+            <div id="users-table-wrapper">
+              <p>Loading users…</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>&copy; 2024 Rack City Pty Ltd — Admin Portal</p>
+    </footer>
+
+    <script src="admin.js"></script>
+  </body>
+</html>

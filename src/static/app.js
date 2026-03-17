@@ -1,86 +1,98 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const activitiesList = document.getElementById("activities-list");
-  const activitySelect = document.getElementById("activity");
-  const signupForm = document.getElementById("signup-form");
+  const productsList = document.getElementById("products-list");
+  const categoryFilter = document.getElementById("category-filter");
   const messageDiv = document.getElementById("message");
+  const userInfo = document.getElementById("user-info");
+  const loginButtons = document.getElementById("login-buttons");
+  const userNameSpan = document.getElementById("user-name");
+  const logoutBtn = document.getElementById("logout-btn");
 
-  // Function to fetch activities from API
-  async function fetchActivities() {
+  // ── Auth ────────────────────────────────────────────────────────────────
+  async function loadUserProfile() {
     try {
-      const response = await fetch("/activities");
-      const activities = await response.json();
-
-      // Clear loading message
-      activitiesList.innerHTML = "";
-
-      // Populate activities list
-      Object.entries(activities).forEach(([name, details]) => {
-        const activityCard = document.createElement("div");
-        activityCard.className = "activity-card";
-
-        const spotsLeft = details.max_participants - details.participants.length;
-
-        activityCard.innerHTML = `
-          <h4>${name}</h4>
-          <p>${details.description}</p>
-          <p><strong>Schedule:</strong> ${details.schedule}</p>
-          <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
-        `;
-
-        activitiesList.appendChild(activityCard);
-
-        // Add option to select dropdown
-        const option = document.createElement("option");
-        option.value = name;
-        option.textContent = name;
-        activitySelect.appendChild(option);
-      });
-    } catch (error) {
-      activitiesList.innerHTML = "<p>Failed to load activities. Please try again later.</p>";
-      console.error("Error fetching activities:", error);
+      const resp = await fetch("/auth/me", { credentials: "include" });
+      if (resp.ok) {
+        const user = await resp.json();
+        userNameSpan.textContent = user.name || user.email || "Signed in";
+        userInfo.classList.remove("hidden");
+        loginButtons.classList.add("hidden");
+      }
+    } catch (_) {
+      // Not logged in — show login buttons (already visible)
     }
   }
 
-  // Handle form submission
-  signupForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const email = document.getElementById("email").value;
-    const activity = document.getElementById("activity").value;
-
-    try {
-      const response = await fetch(
-        `/activities/${encodeURIComponent(activity)}/signup?email=${encodeURIComponent(email)}`,
-        {
-          method: "POST",
-        }
-      );
-
-      const result = await response.json();
-
-      if (response.ok) {
-        messageDiv.textContent = result.message;
-        messageDiv.className = "success";
-        signupForm.reset();
-      } else {
-        messageDiv.textContent = result.detail || "An error occurred";
-        messageDiv.className = "error";
-      }
-
-      messageDiv.classList.remove("hidden");
-
-      // Hide message after 5 seconds
-      setTimeout(() => {
-        messageDiv.classList.add("hidden");
-      }, 5000);
-    } catch (error) {
-      messageDiv.textContent = "Failed to sign up. Please try again.";
-      messageDiv.className = "error";
-      messageDiv.classList.remove("hidden");
-      console.error("Error signing up:", error);
-    }
+  logoutBtn.addEventListener("click", async () => {
+    await fetch("/auth/logout", { method: "POST", credentials: "include" });
+    userInfo.classList.add("hidden");
+    loginButtons.classList.remove("hidden");
+    userNameSpan.textContent = "";
   });
 
-  // Initialize app
-  fetchActivities();
+  // ── Products ─────────────────────────────────────────────────────────────
+  async function fetchProducts(category = "") {
+    try {
+      const url = category ? `/products?category=${encodeURIComponent(category)}` : "/products";
+      const response = await fetch(url);
+      const products = await response.json();
+
+      productsList.innerHTML = "";
+
+      const entries = Object.values(products);
+      if (entries.length === 0) {
+        productsList.innerHTML = "<p>No products found in this category.</p>";
+        return;
+      }
+
+      entries.forEach((product) => {
+        const card = document.createElement("div");
+        card.className = "product-card";
+
+        const inStock = product.stock > 0;
+        const stockLabel = inStock ? `${product.stock} in stock` : "Out of stock";
+        const stockClass = inStock ? "in-stock" : "out-of-stock";
+
+        card.innerHTML = `
+          <div class="product-category">${product.category}</div>
+          <h3>${product.name}</h3>
+          <p class="product-description">${product.description}</p>
+          <p class="product-sku">SKU: ${product.sku}</p>
+          <div class="product-footer">
+            <span class="product-price">$${product.price.toFixed(2)}</span>
+            <span class="stock-badge ${stockClass}">${stockLabel}</span>
+          </div>
+          <button class="btn btn-primary add-to-cart" data-id="${product.id}" data-name="${product.name}" ${!inStock ? "disabled" : ""}>
+            ${inStock ? "Add to Cart" : "Out of Stock"}
+          </button>
+        `;
+
+        productsList.appendChild(card);
+      });
+
+      // Attach cart handlers
+      document.querySelectorAll(".add-to-cart").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          showMessage(`"${btn.dataset.name}" added to cart!`, "success");
+        });
+      });
+    } catch (error) {
+      productsList.innerHTML = "<p>Failed to load products. Please try again later.</p>";
+      console.error("Error fetching products:", error);
+    }
+  }
+
+  categoryFilter.addEventListener("change", () => {
+    fetchProducts(categoryFilter.value);
+  });
+
+  function showMessage(text, type) {
+    messageDiv.textContent = text;
+    messageDiv.className = type;
+    messageDiv.classList.remove("hidden");
+    setTimeout(() => messageDiv.classList.add("hidden"), 4000);
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  loadUserProfile();
+  fetchProducts();
 });
